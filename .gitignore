@@ -6,6 +6,8 @@ dist/
 # never commit anyone's book
 books.json
 books-*.json
+*.db
+*.db-journal
 word-files.json
 *.docx
 Backups/

@@ -1,11 +1,12 @@
 # Book Planner
 
-A Windows desktop app for planning and writing a fantasy novel. It works offline, and your books stay on your computer.
+A Windows desktop app for planning and writing a fantasy novel, with a mode for running Dungeons & Dragons campaigns. It works offline, and your books stay on your computer.
 
 ![Home page in the manuscript look](docs/manuscript.png)
 ![Storyboard timeline](docs/timeline.png)
 ![Map in the star atlas look](docs/star-atlas.png)
 ![Home page in the woodcut look](docs/woodcut.png)
+![Running a fight in D&D mode](docs/dnd-fight.png)
 
 ## What it does
 
@@ -14,18 +15,20 @@ A Windows desktop app for planning and writing a fantasy novel. It works offline
 - **Writing goal:** daily target, streaks and badges
 - **Characters:** motivations, arcs and relationships, plus a view of who is in which chapter
 - **Family tree** that draws itself
-- **Map:** draw your world and place characters on it, chapter by chapter
+- **Map:** draw your world and place characters on it, chapter by chapter. Or upload a picture of your own map and draw on it, paint things out, or trace over it
 - **Timeline:** a storyboard split by act
 - **Magic:** soft to hard systems, with your own sections and rules
 - **Names:** people, places, magic, spells, and items and actions
 - **Check for slips:** points out likely slips, such as eye color or ages that change
+- **D&D mode:** a switch in Settings turns the app into a Dungeon Master's planner, with sessions, quests, party, encounters with difficulty, a fight tracker, dice, and a library of monsters, spells, magic items and conditions. Campaigns are kept apart from books
+- **Several books:** start, switch, rename or delete them. Deleting a book keeps its Word file
 - **Looks:** illuminated manuscript, star atlas, storybook woodcut, and classic light or dark
 
 ## Install
 
 Download `Book Planner Setup.exe` from the Releases page and open it. The app is not signed, so Windows may warn you. Choose "More info", then "Run anyway".
 
-Books are saved in `Documents\Book Planner`, with automatic backups. Updating or uninstalling does not touch that folder.
+Books are saved in `Documents\Book Planner`, in a local SQLite database (`books.db`) with automatic backups. Books from versions before 2.0 are moved into it the first time you open the app, and the old file is kept as a backup. Updating or uninstalling does not touch that folder.
 
 ## Run from source
 
@@ -42,7 +45,13 @@ To build the installer on Windows, run `npm run dist`. It appears in the `dist` 
 
 ## Credits
 
-Built with [Electron](https://www.electronjs.org) and [docx](https://docx.js.org). The Alegreya, Alegreya Sans, Grenze Gotisch, Marcellus, Spectral and Caprasimo fonts are used under the SIL Open Font License, included in `src/fonts`.
+Built with [Electron](https://www.electronjs.org) and [docx](https://docx.js.org). The Alegreya, Alegreya Sans, Grenze Gotisch, Marcellus, Spectral, Caprasimo, Fondamento and Patrick Hand fonts are used under the SIL Open Font License, included in `src/fonts`.
+
+### Dungeons & Dragons rules
+
+This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+That material is in `src/srd.js`, reformatted from the data in [5e-database](https://github.com/5e-bits/5e-database). It stays under its own license, not the one below. Book Planner is not made, sponsored or endorsed by Wizards of the Coast.
 
 ## License
 

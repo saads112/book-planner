@@ -10,45 +10,71 @@ ipcMain.handle('open-word',async(e,p)=>{if(path.dirname(p)!==dir||!p.endsWith('.
 if(!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus();}});
 const valid=t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.books))throw Error('not a planner file');return d;};
+const db=require('./db'),{isDeepStrictEqual}=require('util');
+const dbFile=path.join(dir,'books.db');
+const FORMAT=1; // raise only when an older app could no longer read the books
+let L=null; // the open database
+function connect(){if(!L){fs.mkdirSync(dir,{recursive:true});L=db.open(dbFile);}return L;}
+const quiet=f=>{try{f()}catch{}};
+// a whole copy of the database, pictures included; it only gets its name once it is complete
+function copyDb(name){fs.mkdirSync(bdir,{recursive:true});const to=path.join(bdir,name),tmp=to+'.tmp';fs.rmSync(tmp,{force:true});db.copyTo(connect(),tmp);fs.renameSync(tmp,to);prune();}
+function prune(){const l=backups();for(const x of [l.filter(b=>/^books-before-/.test(b.f)).slice(20),l.filter(b=>/^books-\d{4}-/.test(b.f)).slice(30)])x.forEach(b=>quiet(()=>fs.unlinkSync(path.join(bdir,b.f))));}
 function write(text){
-  valid(text);
-  fs.mkdirSync(bdir,{recursive:true});
-  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const b=path.join(bdir,`books-${day}.json`);
-  // the first save of a day keeps the file as it stood before that day's work
-  if(!fs.existsSync(b)&&fs.existsSync(file)){fs.copyFileSync(file,b);
-    fs.readdirSync(bdir).filter(f=>/^books-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().slice(0,-30).forEach(f=>{try{fs.unlinkSync(path.join(bdir,f))}catch{}});}
-  const tmp=file+'.tmp';
-  fs.writeFileSync(tmp,text);
-  try{fs.renameSync(tmp,file);}catch{fs.copyFileSync(tmp,file);try{fs.unlinkSync(tmp)}catch{}}
+  const data=valid(text);connect();
+  const d=new Date(),day=`books-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  // the first save of a day keeps the books as they stood before that day's work
+  if(!['.json','.db'].some(x=>fs.existsSync(path.join(bdir,day+x)))&&db.read(L))copyDb(day+'.db');
+  db.write(L,data);
 }
-const FORMAT=1; // raise only when an older app could no longer read the file
-function keepCopy(name){fs.mkdirSync(bdir,{recursive:true});const to=path.join(bdir,name);fs.copyFileSync(file,to);valid(fs.readFileSync(to,'utf8'));
-  const x=backups().filter(b=>b.f.startsWith('books-before-'));x.slice(20).forEach(b=>{try{fs.unlinkSync(path.join(bdir,b.f))}catch{}});}
 function backups(){let l=[];try{l=fs.readdirSync(bdir)}catch{}
-  return l.filter(f=>/^books-.*\.json$/.test(f)).map(f=>{const m=f.match(/-(\d{13})\.json$/),st=fs.statSync(path.join(bdir,f));return {f,at:m?+m[1]:st.mtimeMs,why:f.includes('before-update')?'Before an update':f.includes('before-restore')?'Before a restore':'Daily backup'};}).sort((a,b)=>b.at-a.at);}
+  return l.filter(f=>/^books-.*\.(json|db)$/.test(f)).map(f=>{const m=f.match(/-(\d{13})\.(json|db)$/),st=fs.statSync(path.join(bdir,f));return {f,at:m?+m[1]:st.mtimeMs,why:f.includes('before-update')?'Before an update':f.includes('before-restore')?'Before a restore':f.includes('from-older')?'From an older version of the app':'Daily backup'};}).sort((a,b)=>b.at-a.at);}
+// backups are databases now, and text files from before version 2
+function readBackup(f,use){const p=path.join(bdir,f);if(f.endsWith('.json'))return valid(fs.readFileSync(p,'utf8'));
+  const b=db.open(p,{readOnly:true});try{const d=db.read(b);if(!d)throw Error('empty');use&&use(b);return d;}finally{db.close(b);}}
+const takePictures=b=>{for(const id of db.pictureIds(b)){const p=db.picture(b,id);db.addPicture(L,id,p.mime,p.bytes);}};
 ipcMain.handle('version',()=>app.getVersion());
-ipcMain.handle('backups',()=>backups().map(b=>{try{const d=valid(fs.readFileSync(path.join(bdir,b.f),'utf8'));return {...b,books:d.books.map(x=>x.title),chapters:d.books.reduce((n,x)=>n+(x.chapters||[]).length,0)}}catch{return null}}).filter(Boolean));
+ipcMain.handle('backups',()=>backups().map(b=>{try{const d=readBackup(b.f);return {...b,books:d.books.map(x=>x.title),chapters:d.books.reduce((n,x)=>n+(x.chapters||[]).length,0)}}catch{return null}}).filter(Boolean));
 ipcMain.handle('restore',(e,f)=>{try{if(!backups().some(b=>b.f===f))throw Error('That backup is no longer there.');
-  const t=fs.readFileSync(path.join(bdir,f),'utf8'),d=valid(t);if((d.version||1)>FORMAT)throw Error('That backup is from a newer version of Book Planner.');
-  if(fs.existsSync(file))keepCopy(`books-before-restore-${Date.now()}.json`);d.app=app.getVersion();write(JSON.stringify(d));return {data:d};}catch(x){return {error:x.message}}});
-ipcMain.handle('load',()=>{
-  if(!fs.existsSync(file)) return {data:null,dir};
-  try{
-    const data=valid(fs.readFileSync(file,'utf8')),v=app.getVersion();
-    if((data.version||1)>FORMAT)return {error:'These books were saved by a newer version of Book Planner. Install the latest version to open them. Nothing has been changed.',dir};
-    // first run after an update: keep an untouched copy before anything is saved
-    if(data.app!==v){keepCopy(`books-before-update-to-${v}-${Date.now()}.json`);data.app=v;data.version=FORMAT;return {data,dir,updated:v};}
-    return {data,dir};
+  connect();const d=readBackup(f,takePictures);if((d.version||1)>FORMAT)throw Error('That backup is from a newer version of Book Planner.');
+  if(db.read(L))copyDb(`books-before-restore-${Date.now()}.db`);d.app=app.getVersion();write(JSON.stringify(d));return {data:d};}catch(x){return {error:x.message}}});
+const NEWER='These books were saved by a newer version of Book Planner. Install the latest version to open them. Nothing has been changed.';
+const setAside=(from,name)=>{fs.mkdirSync(bdir,{recursive:true});const to=path.join(bdir,name);fs.copyFileSync(from,to);valid(fs.readFileSync(to,'utf8'));quiet(()=>fs.unlinkSync(from));};
+function recover(what){for(const {f} of backups()){try{connect();const data=readBackup(f,takePictures);db.write(L,data);return {data,dir,notice:`${what} was damaged, so this is the latest backup. The damaged file was kept.`}}catch{}}
+  return {data:null,dir,notice:`${what} was damaged and there was no backup to open. The damaged file was kept in your Book Planner folder.`};}
+function load(){
+  const v=app.getVersion(),old=fs.existsSync(file);let data=null;
+  if(fs.existsSync(dbFile)){
+    try{connect();data=db.read(L);if(!data&&!old&&backups().length)throw Object.assign(Error(),{bp:'damaged'});}
+    catch(e){if(e.bp==='newer')return {error:NEWER,dir};
+      if(e.bp!=='damaged'&&![11,26].includes(e.errcode)&&!(e instanceof SyntaxError))return {error:'Your books are locked by another program, or the folder cannot be opened. Close that program, then reopen Book Planner.',dir};
+      if(L){db.close(L);L=null;}const t=Date.now();
+      for(const x of ['','-journal'])if(fs.existsSync(dbFile+x))fs.renameSync(dbFile+x,path.join(dir,`books-damaged-${t}.db${x}`));
+      return recover('Your book database');}
   }
-  catch(e){
-    if(['EACCES','EBUSY','EPERM'].includes(e.code)) return {error:'Your book file is open or locked by another program. Close that program, then reopen Book Planner.',dir};
-    const keep=path.join(dir,`books-damaged-${Date.now()}.json`);
-    fs.copyFileSync(file,keep);
-    for(const {f} of backups()){try{return {data:valid(fs.readFileSync(path.join(bdir,f),'utf8')),dir,notice:`Your book file was damaged, so this is the latest backup. The damaged file was kept.`}}catch{}}
-    return {data:null,dir,notice:'Your book file was damaged and there was no backup to open. The damaged file was kept in your Book Planner folder.'};
+  if(data){
+    if((data.version||1)>FORMAT)return {error:NEWER,dir};
+    let notice;
+    // a text file beside the database means an older version of the app was used again
+    if(old)quiet(()=>{const o=valid(fs.readFileSync(file,'utf8'));if(!isDeepStrictEqual({...o,app:0},{...data,app:0}))notice='Some work saved by an older version of the app was found. It is in Settings, under Backups.';setAside(file,`books-from-older-version-${Date.now()}.json`);});
+    let updated;if(data.app!==v){copyDb(`books-before-update-to-${v}-${Date.now()}.db`);data.app=v;data.version=FORMAT;updated=v;}
+    db.tidy(L,data);return {data,dir,notice,updated};
   }
-});
+  if(!old)return {data:null,dir};
+  // first start with the database: move the books in, read them back, and only then put the old file away
+  let text;try{text=fs.readFileSync(file,'utf8');data=valid(text);}
+  catch(e){if(e.code)return {error:'Your book file is open or locked by another program. Close that program, then reopen Book Planner.',dir};
+    const t=Date.now();if(L){db.close(L);L=null;}fs.renameSync(file,path.join(dir,`books-damaged-${t}.json`));return recover('Your book file');}
+  if((data.version||1)>FORMAT)return {error:NEWER,dir};
+  if(!data.books.length){return {data:null,dir};}
+  connect();db.write(L,data);L.seen=null;
+  if(!isDeepStrictEqual(db.read(L),JSON.parse(text))){db.close(L);L=null;fs.rmSync(dbFile,{force:true});throw Error('The books could not be moved into the database. Nothing was changed.');}
+  setAside(file,`books-before-update-to-${v}-${Date.now()}.json`);
+  const updated=data.app!==v?v:undefined;data.app=v;data.version=FORMAT;return {data,dir,updated};
+}
+ipcMain.handle('load',()=>{try{return load()}catch(e){return {error:'Your books could not be opened. '+e.message,dir}}});
+ipcMain.handle('add-picture',(e,mime,bytes)=>{try{if(!/^image\/(png|jpeg|webp)$/.test(mime))throw Error('Not a picture.');const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);db.addPicture(connect(),id,mime,Buffer.from(bytes));return {id}}catch(x){return {error:x.message}}});
+ipcMain.handle('picture',(e,id)=>{try{return db.picture(connect(),id)}catch{return null}});
+app.on('will-quit',()=>{if(L){db.close(L);L=null;}});
 ipcMain.handle('save',(e,t)=>{try{write(t);return {ok:true}}catch(x){return {ok:false,error:x.message}}});
 ipcMain.on('save-sync',(e,t)=>{try{write(t);e.returnValue={ok:true}}catch(x){e.returnValue={ok:false,error:x.message}}});
 ipcMain.handle('folder',()=>{fs.mkdirSync(dir,{recursive:true});return shell.openPath(dir);});

@@ -15,12 +15,13 @@ const words=c=>(plain(c).match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]).length;
 const written=c=>plain(c).trim().length>0;
 let wt,wordState={};
 function wordSoon(){clearTimeout(wt);wt=setTimeout(wordNow,2500);}
-async function wordNow(){clearTimeout(wt);if(!ready)return;const id=B.id;
+const wordNow=()=>{clearTimeout(wt);return ready?wordFor(B):undefined;};
+async function wordFor(b){if(b.kind==='dnd')return {none:true};const id=b.id,cs=b.acts.flatMap(a=>b.chapters.filter(c=>c.actId===a.id));
   const trim=b=>{b=[...b];while(b.length&&!b[b.length-1].map(r=>r[0]).join('').trim())b.pop();return b;};
-  const r=await disk.word({id,title:B.title,chapters:chapters().map((c,i)=>({n:i+1,title:c.title,body:c.body||[],w:written(c)})).filter(c=>c.w).map(({n,title,body})=>({n,title,body:trim(body)}))});
+  const r=await disk.word({id,title:b.title,chapters:cs.map((c,i)=>({n:i+1,title:c.title,body:c.body||[],w:written(c)})).filter(c=>c.w).map(({n,title,body})=>({n,title,body:trim(body)}))});
   if(id===B.id){wordState=r;wordLabel();}
   if(r.copy)toast(`You had changed the Word file yourself, so that version was kept as “${r.copy}”.`);
-  if(r.busy||r.error)wt=setTimeout(wordNow,8000);return r;}
+  if((r.busy||r.error)&&id===B.id)wt=setTimeout(wordNow,8000);return r;}
 function wordLabel(){const e=$('#wordst');if(!e)return;const r=wordState;$('#openword').disabled=!r.path;
   e.textContent=r.busy?'The Word file is open. Close it in Word and it will catch up. Your writing is safe here.':r.error?'Word file not saved: '+r.error:r.path?'Word file saved '+new Date(r.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'The Word file appears once you start writing.';}
 function write(m){

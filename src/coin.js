@@ -1,6 +1,6 @@
 'use strict';
 /* Names tab: magic, spells, and words that only exist in this world */
-let nameTab='people';
+let nameTab='cultures';
 const THEMES={any:['A bit of everything','',''],
  fire:['Fire','ember,ash,cinder,flame,coal,spark,pyre,kiln,smoke','burning,scorched,smouldering,molten'],
  water:['Water and sea','tide,brine,wave,salt,mist,river,foam,reef,rain','drowned,rising,silver,deep'],
@@ -47,7 +47,7 @@ const typeName=(tab,t)=>((COIN[tab]||{types:{}}).types[t]||['Other'])[0];
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function coinSet(tab){const c=B.coin[tab]=B.coin[tab]||{};c.type=COIN[tab].types[c.type]?c.type:Object.keys(COIN[tab].types)[0];c.theme=THEMES[c.theme]?c.theme:'any';if(c.form===undefined&&COIN[tab].form==='made'&&c.lang===undefined&&B.cultures[0])c.lang=B.cultures[0].id;c.form=c.form||COIN[tab].form||'plain';c.words=c.words||'';if(c.lang&&!by(B.cultures,c.lang))c.lang=null;return c;}
 const PLAINW=new Set('nein,seat,lure,neck,main,mean,none,nine,race,sane,late,same,name,male,mate,dane,hair,mail,rain,said,sail,wait,kill,hell,hate,dead,mama,papa,mental,anal,semen,rear,bare,dare,care,mare,nail,tail,fail,lame,lane,cane,cave,camera,manila,vagina,corona,malaria,marina,regina,taco,toga,yoga,sari,soda,sofa'.split(','));
-function forge(z){const R=a=>a[Math.floor(Math.random()*a.length)];for(let t=0;t<60;t++){let w=R(z.o);if(!w||!/[aeiouyæ]$/.test(w))w+=R(z.v);const n=Math.random()<.55?1:Math.random()<.5?2:0;for(let i=0;i<n;i++)w+=R(z.m)+R(z.v);if(n===0||Math.random()<.6)w+=R(z.m).slice(-1);w=w.toLowerCase().replace(/(.)\1\1+/g,'$1$1').replace(/([aeiouy]{2})[aeiouy]+/g,'$1');
+function forge(z){const R=a=>a[Math.floor(Math.random()*a.length)];for(let t=0;t<60;t++){let w=R(z.o);if(!w||!/[aeiouyæ]$/.test(w))w+=R(z.v);const n=z.n!=null?(Math.random()<z.n+.35?1:0):Math.random()<.55?1:Math.random()<.5?2:0;if(n)w=brk(w,z);for(let i=0;i<n;i++)w+=R(z.m)+R(z.v);if(!z.open&&(n===0||Math.random()<.6))w+=R(z.m).slice(-1);w=w.toLowerCase().replace(/(.)\1\1+/g,'$1$1').replace(/([aeiouy]{2})[aeiouy]+/g,'$1');
     if(w.length>=4&&w.length<=9&&!PLAINW.has(w)&&!/[^aeiouyæ'’\-àáâäãåèéêëìíîïòóôöõøùúûüýÿāēīōū]{4,}|(.)\1$/.test(w)&&!NOPE.test(w)&&!KNOWN.has(w))return w;}return 'vael';}
 const placeWord=z=>{for(let i=0;i<40;i++){const R=a=>a[Math.floor(Math.random()*a.length)];let a=R(z.o);if(!a||!/[aeiouyæ]$/.test(a))a+=R(z.v);if(Math.random()<.35)a+=R(z.m)+R(z.v);const e=R(z.p),v=/^[aeiouy]/.test(e);if(v)a+=R(z.m);else if(Math.random()<.4)a+=R(z.m).slice(-1);const w=(a+e).toLowerCase().replace(/(.)\1\1+/g,'$1$1').replace(/([aeiouy]{2})[aeiouy]+/g,'$1');if(w.length>4&&w.length<12&&!/[^aeiouyæ'’\-àáâäãåèéêëìíîïòóôöõøùúûüýÿāēīōū]{4,}/.test(w)&&!NOPE.test(w)&&!KNOWN.has(w))return w;}return forge(z);};
 const taken=()=>new Set([...B.coined,...B.world,...B.characters].map(x=>(x.name||'').toLowerCase()).concat(B.magic.flatMap(function f(x){return [(x.title||'').toLowerCase(),...x.parts.flatMap(f)];})));
@@ -63,9 +63,9 @@ function coinNames(tab,n=12){const c=coinSet(tab),def=COIN[tab].types[c.type],R=
   return out;}
 const coinBatch={};
 function names(m){
-  if(sel.coin){nameTab=COIN[sel.coin.split(':')[0]]?sel.coin.split(':')[0]:'people';sel.coin=null;}
-  const tabs=h('div.subtabs',{role:'tablist'},[['people','People'],...Object.entries(COIN).map(([k,v])=>[k,v.label])].map(([k,t])=>h('button',{role:'tab',class:nameTab===k?'on':'','aria-selected':String(nameTab===k),onclick:()=>{nameTab=k;main();}},t)));
-  if(nameTab==='people')peopleNames(m,tabs);else coinTab(m,tabs,nameTab);}
+  if(sel.coin){nameTab=COIN[sel.coin.split(':')[0]]?sel.coin.split(':')[0]:'cultures';sel.coin=null;}
+  const tabs=h('div.subtabs',{role:'tablist'},[['cultures','Cultures'],['people','People'],...Object.entries(COIN).map(([k,v])=>[k,v.label])].map(([k,t])=>h('button',{role:'tab',class:nameTab===k?'on':'','aria-selected':String(nameTab===k),onclick:()=>{nameTab=k;main();}},t)));
+  if(nameTab==='cultures')cultureTab(m,tabs);else if(nameTab==='people')peopleNames(m,tabs);else coinTab(m,tabs,nameTab);}
 function coinTab(m,tabs,tab){
   const c=coinSet(tab),D=COIN[tab],key=()=>tab+c.type,res=h('div.ng'),kept=h('div'),fresh=()=>{for(const k in coinBatch)if(k.startsWith(tab))delete coinBatch[k];};
   const sys=by(B.magic,sel.coinSys)||B.magic[0];
@@ -76,7 +76,8 @@ function coinTab(m,tabs,tab){
   const use=(n,type,mean)=>{const u=useOf(type);const [where,open]=u[1](n,mean);touch();side();toast(`${n} added to ${where}.`,'Open',open);dr();dk();};
   const inUse=n=>B.world.some(w=>w.name===n)||B.magic.some(function f(x){return x.title===n||x.parts.some(f);});
   const useBtn=(n,type,mean)=>{const u=useOf(type);return !u?null:h('button.link',{disabled:inUse(n),onclick:()=>use(n,type,mean&&mean())},inUse(n)?'Added':u[0]);};
-  function dr(){const l=coinBatch[key()]=coinBatch[key()]||coinNames(tab);res.replaceChildren(...l.map(n=>{const has=B.coined.some(k=>k.name===n);return h('div.nc',null,h('b',{class:n.length>18?'long':''},n),h('div',null,h('button.link',{disabled:has,onclick:()=>{B.coined.push({id:uid(),name:n,tab,type:c.type,mean:''});touch();dr();dk();}},has?'Kept':'Keep'),useBtn(n,c.type)));}));}
+  const keep=n=>{if(B.coined.some(k=>k.name===n)){toast(`${n} is already in your kept names.`);return false;}B.coined.push({id:uid(),name:n,tab,type:c.type,mean:''});touch();dr();dk();toast(`${n} kept.`);},uo=useOf(c.type),own=ownBox(tab,keep,uo&&[uo[0],n=>{if(inUse(n)){toast(`${n} is already there.`);return false;}use(n,c.type);}]);
+  function dr(){const l=coinBatch[key()]=coinBatch[key()]||coinNames(tab);res.replaceChildren(...l.map(n=>{const has=B.coined.some(k=>k.name===n);return h('div.nc',null,h('b',{class:n.length>18?'long':''},n),h('div',null,h('button.link',{'aria-label':'Edit '+n,onclick:()=>own.edit(n)},'Edit'),h('button.link',{disabled:has,onclick:()=>{B.coined.push({id:uid(),name:n,tab,type:c.type,mean:''});touch();dr();dk();}},has?'Kept':'Keep'),useBtn(n,c.type)));}));}
   function dk(){const all=B.coined.filter(k=>k.tab===tab);kept.replaceChildren(...(all.length?Object.keys(D.types).flatMap(t=>{const l=all.filter(k=>k.type===t);return l.length?[h('div.lab',{style:'margin-top:14px'},D.types[t][0]),...l.map(k=>h('div.kw',null,field(k,'name','Name',{line:1,bare:1}),field(k,'mean','What it means',{line:1,bare:1,ph:'What it is or what it does'}),h('span',null,useBtn(k.name,t,()=>k.mean),h('button.link',{'aria-label':'Remove '+k.name,onclick:()=>remove('Name',()=>{B.coined=B.coined.filter(x=>x!==k);})},'Remove'))))]:[];}):[h('p.hint',{style:'margin:0'},'Names you keep are listed here. You can write what each one means beside it.')]));}
   const redo=()=>{fresh();touch();dr();};
   const langs=pick(c,'lang','Sounds like',B.cultures.map(x=>[x.id,x.name||'Unnamed culture']),{none:'Any language',on:redo});
@@ -85,7 +86,7 @@ function coinTab(m,tabs,tab){
     h('div.chips',null,Object.entries(D.types).map(([k,v])=>h('button.chip',{class:c.type===k?'on':'','aria-pressed':String(c.type===k),onclick:()=>{c.type=k;touch();main();}},v[0]))),
     h('div.three',null,pick(c,'form','Made from',FORMS,{must:1,on:()=>{redo();main();}}),c.form!=='made'?pick(c,'theme','Theme',Object.entries(THEMES).map(([k,v])=>[k,v[0]]),{must:1,on:redo}):langs,c.form==='mix'?langs:h('span')),
     c.form!=='made'?field(c,'words','Your own words to build from',{line:1,ph:'For example: salt, crown, memory',on:()=>{clearTimeout(names.t);names.t=setTimeout(()=>{if(view==='names'&&nameTab===tab)redo();else fresh();},500);}}):null,
-    c.form!=='plain'&&!B.cultures.length?h('p.hint',{style:'margin:-4px 0 14px'},'Add a culture under People, and these can be made in its language.'):null,
-    h('div',{style:'display:flex;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:12px'},(tab==='spells'||tab==='magic'&&c.type!=='system')&&B.magic.length>1?(()=>{const o={s:sys.id};const e=pick(o,'s','Add them to',B.magic.map(x=>[x.id,x.title||'Unnamed magic']),{must:1,on:()=>{sel.coinSys=o.s;main();}});e.style.cssText='margin:0;width:260px';return e;})():(tab==='spells'||tab==='magic'&&c.type!=='system')&&!B.magic.length?h('span.hint',null,'Once you have a magic system, you can add these straight to it.'):h('span'),h('button.btn.go',{onclick:()=>{delete coinBatch[key()];dr();}},'New names')),res,
+    c.form!=='plain'&&!B.cultures.length?h('p.hint',{style:'margin:-4px 0 14px'},'Add a culture in the Cultures tab, and these can be made in its language.'):null,
+    h('div',{style:'display:flex;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:12px'},(tab==='spells'||tab==='magic'&&c.type!=='system')&&B.magic.length>1?(()=>{const o={s:sys.id};const e=pick(o,'s','Add them to',B.magic.map(x=>[x.id,x.title||'Unnamed magic']),{must:1,on:()=>{sel.coinSys=o.s;main();}});e.style.cssText='margin:0;width:260px';return e;})():(tab==='spells'||tab==='magic'&&c.type!=='system')&&!B.magic.length?h('span.hint',null,'Once you have a magic system, you can add these straight to it.'):h('span'),h('button.btn.go',{onclick:()=>{delete coinBatch[key()];dr();}},'New names')),own.el,res,
     h('div.sec',null,h('h2',null,'Kept names'),kept))));
 }

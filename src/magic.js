@@ -1,7 +1,7 @@
 'use strict';
 /* magic systems: every part can hold text, rules, people and more parts */
-const HARD=[['Very soft','Mysterious. Nobody can say how it works, and the reader feels wonder more than certainty.'],['Mostly soft','A few things are known, but much stays unexplained.'],['In between','Some rules are clear, others are left open.'],['Mostly hard','The rules are known, with room for a few surprises.'],['Very hard','Clear rules, costs and limits. The reader could predict what is possible.']];
-const FIRM=[['hard','Hard rule, never broken'],['bend','Can bend'],['belief','People believe it, but it is wrong'],['secret','Secret from the reader']];
+const HARD=[['Very soft','Mysterious. Nobody can say how it works, and it stirs wonder more than certainty.'],['Mostly soft','A few things are known, but much stays unexplained.'],['In between','Some rules are clear, others are left open.'],['Mostly hard','The rules are known, with room for a few surprises.'],['Very hard','Clear rules, costs and limits. Anyone could predict what is possible.']];
+const FIRM=[['hard','Hard rule, never broken'],['bend','Can bend'],['belief','People believe it, but it is wrong'],['secret','Secret for now']];
 const IDEAS=['Where it comes from','Who can use it','What it costs','What it cannot do','Branches or schools','How it is learned','Objects and tools','Forbidden magic','What happens when it goes wrong','How people see it'];
 const newPart=t=>({id:uid(),title:t||'',text:'',rules:[],parts:[],who:[]});
 const allRules=x=>[...x.rules,...x.parts.flatMap(allRules)];
