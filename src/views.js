@@ -6,14 +6,14 @@ function side(){
     h('input',{type:'search',placeholder:'Search this book',value:query,id:'q','aria-label':'Search this book',oninput:e=>{query=e.target.value;main();}}),
     ...NAV.map(([k,t,n])=>h('button.nav',{class:view===k&&!query?'on':'','data-v':k,onclick:()=>go(k)},t,h('span',null,String(n()||'')))),
     h('div.foot',null,h('button',{onclick:pdf},'Save plan as PDF'),h('button',{onclick:()=>disk.folder()},'Open my book folder'),h('button',{onclick:backupList},'Backups'),
-      h('button',{onclick:()=>{S.dark=!S.dark;document.body.className=S.dark?'dark':'';touch();side();}},S.dark?'Light colors':'Dark colors'),h('div',{id:'save'},dirty?'Saving…':'Saved'),h('div',{style:'padding:0 10px;opacity:.8'},'Version '+appV)));
+      h('button',{onclick:()=>{S.dark=!S.dark;applyLook();touch();side();}},S.dark?'Light colors':'Dark colors'),h('div',{id:'save'},dirty?'Saving…':'Saved'),h('div',{style:'padding:0 10px;opacity:.8'},'Version '+appV)));
 }
 function go(v,k,id){view=v;if(k==='cult')nameTab='people';query='';if(k)sel[k]=id;render();}
 function render(){side();main();}
 function main(){const m=$('#main'),keep=[...m.querySelectorAll('.board,.list,.tl,.panel,.page')].map(e=>[e.className.split(' ')[0]+(e.dataset.k||''),e.scrollTop,e.scrollLeft]);
   m.replaceChildren();mapKeys=null;if(query.trim())results(m);else ({outline,write,goals,family,magic,check,everyone,names,characters,map:mapView,timeline,world,notes})[view](m);
   for(const e of m.querySelectorAll('.board,.list,.tl,.panel,.page')){const k=keep.find(x=>x[0]===e.className.split(' ')[0]+(e.dataset.k||''));if(k)requestAnimationFrame(()=>{e.scrollTop=k[1];e.scrollLeft=k[2];});}}
-const focusTitle=()=>requestAnimationFrame(()=>{const t=$('#title');t&&t.focus();});
+const focusTitle=()=>{const f=()=>{const t=$('#title');if(t&&document.activeElement!==t)t.focus();};f();requestAnimationFrame(f);};
 function books(){modal(close=>[h('h2',{style:'margin-bottom:12px'},'Your books'),...S.books.map(b=>h('div.bk',null,h('button.btn',{style:b===B?'font-weight:700;border-color:var(--sea)':'',onclick:()=>{close();wordNow();S.current=b.id;B=b;sel={};touch();render();}},b.title),
   h('button.btn',{onclick:()=>{close();askText('Rename this book',b.title,'Rename',t=>{b.title=t;touch();render();});}},'Rename'),
   S.books.length>1&&h('button.btn',{onclick:()=>{close();const i=S.books.indexOf(b);S.books.splice(i,1);if(b===B){B=S.books[0];S.current=B.id;sel={};}touch();render();toast(`“${b.title}” deleted.`,'Undo',()=>{S.books.splice(i,0,b);touch();render();});}},'Delete'))),
@@ -112,8 +112,9 @@ async function pdf(){const e=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;',
   Object.entries(COIN).forEach(([k,d])=>{const l=B.coined.filter(x=>x.tab===k);if(l.length)t+=`<h3>${e(d.label)}</h3>`+l.map(x=>P(e(x.name),[typeName(k,x.type),x.mean].filter(Boolean).join('. '))).join('');});
   if(B.notes.length){H('Notes');B.notes.forEach(n=>t+=`<h3>${e(n.title||'Untitled note')}</h3><p>${e(n.text).replace(/\n/g,'<br>')}</p>`);}
   const r=await disk.pdf(B.title+' - plan',t);if(r.path)toast('Plan saved as a PDF.');else if(r.error)toast('Could not save the PDF: '+r.error);}
-(async()=>{disk.onFlush(async()=>{if(!ready)return {ok:true};const r=disk.saveSync(JSON.stringify(S));if(r.ok){dirty=false;await wordNow();}return r;});appV=await disk.version();const r=await disk.load();if(r.error){$('#main').append(h('p.empty',{style:'padding:40px'},r.error));return;}
-  const fresh=!r.data||!r.data.books.length;S=fresh?{version:1,books:[newBook('My fantasy book')]}:r.data;S.app=appV;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;document.body.className=S.dark?'dark':'';ready=true;render();
+(async()=>{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));disk.onFlush(async()=>{if(!ready)return {ok:true};const r=disk.saveSync(JSON.stringify(S));if(r.ok){dirty=false;await wordNow();}return r;});appV=await disk.version();const r=await disk.load();if(r.error){$('#main').append(h('p.empty',{style:'padding:40px'},r.error));return;}
+  const fresh=!r.data||!r.data.books.length;S=fresh?{version:1,books:[newBook('My fantasy book')]}:r.data;S.app=appV;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;applyLook();ready=true;render();
   wordNow();
   if(r.updated)touch();
-  if(r.notice)toast(r.notice);else if(r.updated)toast(`Updated to version ${r.updated}. Your books are here, and a backup was made first.`);else if(fresh)askText('What is your book called?','My fantasy book','Start planning',t=>{B.title=t;touch();render();});})();
+  if(r.notice)toast(r.notice);else if(r.updated)toast(`Updated to version ${r.updated}. Your books are here, and a backup was made first.`);else if(fresh)askText('What is your book called?','My fantasy book','Start planning',t=>{B.title=t;touch();render();if(!S.look)pickLook(true);});
+  if(!fresh&&!S.look)pickLook(true);})();

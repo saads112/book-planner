@@ -57,5 +57,5 @@ async function backupList(){const l=await disk.backups();const when=t=>new Date(
     ...l.map(b=>h('div.bk',{style:'align-items:center'},h('div',{style:'flex:1'},h('b',null,when(b.at)),h('div.hint',null,`${b.why}, ${b.chapters} chapter${b.chapters===1?'':'s'}`)),h('button.btn',{onclick:async()=>{close();
       if(dirty)await save();if(dirty){toast('Your current work could not be saved, so nothing was restored.');return;}
       ready=false;clearTimeout(timer);const r=await disk.restore(b.f);ready=true;if(r.error){toast('Could not restore: '+r.error);return;}
-      const o=S;S=r.data;S.days={...S.days,...o.days};S.goal=o.goal;S.rest=o.rest;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;sel={};undoClear();render();wordNow();toast('Restored the backup from '+when(b.at)+'.');}},'Restore'))),
+      const o=S;S=r.data;S.days={...S.days,...o.days};S.goal=o.goal;S.rest=o.rest;S.look=o.look;S.dark=o.dark;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;sel={};undoClear();render();wordNow();toast('Restored the backup from '+when(b.at)+'.');}},'Restore'))),
     h('div.acts',null,h('button.btn',{onclick:close},'Close'))]);}

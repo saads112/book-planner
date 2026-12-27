@@ -32,7 +32,7 @@ Section
   CreateShortcut "$DESKTOP\Book Planner.lnk" "$INSTDIR\Book Planner.exe"
   CreateShortcut "$SMPROGRAMS\Book Planner.lnk" "$INSTDIR\Book Planner.exe"
   WriteRegStr HKCU "${UK}" "DisplayName" "Book Planner"
-  WriteRegStr HKCU "${UK}" "DisplayVersion" "1.5.0"
+  WriteRegStr HKCU "${UK}" "DisplayVersion" "1.7.0"
   WriteRegStr HKCU "${UK}" "DisplayIcon" "$INSTDIR\Book Planner.exe"
   WriteRegStr HKCU "${UK}" "UninstallString" '"$INSTDIR\Uninstall Book Planner.exe"'
 SectionEnd
