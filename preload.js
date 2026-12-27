@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer:r}=require('electron');
+contextBridge.exposeInMainWorld('disk',{word:b=>r.invoke('word',b),openWord:p=>r.invoke('open-word',p),onFlush:f=>r.on('flush',async()=>{let x={ok:true};try{x=await f()}catch(e){x={ok:false,error:e.message}}r.send('flushed',x)}),version:()=>r.invoke('version'),backups:()=>r.invoke('backups'),restore:f=>r.invoke('restore',f),load:()=>r.invoke('load'),save:t=>r.invoke('save',t),saveSync:t=>r.sendSync('save-sync',t),folder:()=>r.invoke('folder'),png:(n,u)=>r.invoke('png',n,u),pdf:(n,h)=>r.invoke('pdf',n,h)});

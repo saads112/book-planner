@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.exe
+*.log
+.env*
+# never commit anyone's book
+books.json
+books-*.json
+word-files.json
+*.docx
+Backups/

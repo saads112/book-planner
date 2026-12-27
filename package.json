@@ -1,0 +1,53 @@
+{
+  "name": "book-planner",
+  "productName": "Book Planner",
+  "version": "1.5.0",
+  "description": "Plan and lay out a fantasy book",
+  "author": "SAADS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "local.bookplanner.app",
+    "electronLanguages": [
+      "en-US",
+      "en-GB"
+    ],
+    "files": [
+      "main.js",
+      "word.js",
+      "installer.nsi",
+      "build/icon.ico",
+      "preload.js",
+      "src/**/*"
+    ],
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Book Planner Setup.exe",
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/alegreya": "^6.0.0",
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "docx": "^9.21.0"
+  },
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt"
+}
