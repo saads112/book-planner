@@ -1,7 +1,7 @@
 {
   "name": "book-planner",
   "productName": "Book Planner",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Plan and lay out a fantasy book",
   "author": "SAADS",
   "main": "main.js",

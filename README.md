@@ -1,12 +1,8 @@
 # Book Planner
 
-A Windows desktop app for planning and writing a fantasy novel, with a mode for running Dungeons & Dragons campaigns. It works offline, and your books stay on your computer.
+![Book Planner](docs/cover.png)
 
-![Home page in the manuscript look](docs/manuscript.png)
-![Storyboard timeline](docs/timeline.png)
-![Map in the star atlas look](docs/star-atlas.png)
-![Home page in the woodcut look](docs/woodcut.png)
-![Running a fight in D&D mode](docs/dnd-fight.png)
+A Windows desktop app for planning and writing a fantasy novel, with a mode for running Dungeons & Dragons campaigns. It works offline, and your books stay on your computer.
 
 ## What it does
 
@@ -23,6 +19,36 @@ A Windows desktop app for planning and writing a fantasy novel, with a mode for 
 - **D&D mode:** a switch in Settings turns the app into a Dungeon Master's planner, with sessions, quests, party, encounters with difficulty, a fight tracker, dice, and a library of monsters, spells, magic items and conditions. Campaigns are kept apart from books
 - **Several books:** start, switch, rename or delete them. Deleting a book keeps its Word file
 - **Looks:** illuminated manuscript, star atlas, storybook woodcut, and classic light or dark
+
+## Screenshots
+
+**Home:** your latest chapter, the contents page and good next steps
+![Home page](docs/home.png)
+
+**Magic:** set how soft or hard it is, then build the rules, costs and secrets
+![Magic system with its rules](docs/magic.png)
+
+**Write:** with the chapter's plan beside you
+![Writing a chapter](docs/write.png)
+
+**Timeline:** a storyboard, act by act
+![Storyboard timeline](docs/timeline.png)
+
+**Characters:** where they start, where they are now and where they end up
+![A character's arc](docs/character.png)
+
+**Family tree**
+![Family tree](docs/family-tree.png)
+
+**Map:** draw your world and see where everyone is in each chapter
+![Map with characters on it](docs/map.png)
+
+**Your own map:** upload a picture and draw on top of it
+![An uploaded map being edited](docs/own-map.png)
+
+| Star atlas look | Woodcut look |
+| --- | --- |
+| ![Star atlas look](docs/star-atlas.png) | ![Woodcut look](docs/woodcut.png) |
 
 ## Install
 
