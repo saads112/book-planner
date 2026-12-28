@@ -121,7 +121,7 @@ function peopleNames(m,tabs){
   function dk(){kept.replaceChildren(...(c.kept.length?TYPES.map(([k,t])=>{const l=c.kept.filter(x=>x.type===k);return l.length?h('div',null,h('div.lab',{style:'margin-top:12px'},t),h('div.ng',null,l.map(x=>h('div.nc',null,h('b',null,x.text),h('div',null,editBtn(x.text),useBtn(x.text,k),h('button.link',{'aria-label':'Remove '+x.text,onclick:()=>{c.kept=c.kept.filter(y=>y!==x);touch();dk();dr();}},'Remove')))))):null;}).filter(Boolean):[h('p.hint',{style:'margin:0'},'Names you keep are listed here, ready when you need them.')]));}
   dr();dk();const o={c:c.id},cp=pick(o,'c','From this culture',B.cultures.map(x=>[x.id,x.name||'Unnamed culture']),{must:1,on:()=>{sel.cult=o.c;main();}});cp.style.maxWidth='300px';
   m.append(h('div.page',{'data-k':'people',style:'padding-left:24px'},h('div',null,cp,h('div',{style:'display:flex;align-items:flex-start;gap:10px'},h('div.chips',{style:'flex:1;margin:0'},TYPES.filter(t=>t[0]!=='p').map(([k,t])=>h('button.chip',{class:nameType===k?'on':'','aria-pressed':String(nameType===k),onclick:()=>{nameType=k;main();}},t))),h('button.btn.go',{onclick:()=>{delete batches[key];dr();}},'New names')),own.el,res,
-    h('div.sec',null,h('h2',null,'Kept names'),kept))));
+    h('div.sec',null,h('h2',null,'Kept names'),keptFind(kept)))));
 }
 function nameHelp(p,done){const box=h('div');const row=h('div',{style:'display:flex;gap:8px;align-items:flex-end;margin-bottom:14px'});
   if(!B.cultures.length)return h('p.hint',{style:'margin:0 0 14px'},'Need a name? ',h('button.link',{style:'text-decoration:underline',onclick:()=>go('names','cult',null)},'Set up a culture in Names'));

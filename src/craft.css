@@ -37,3 +37,7 @@ body:not(._) .page.homep{padding:26px 30px 36px;display:flex;align-items:flex-st
 .dark{--gut:#0007}.dark:not(.look-b) .marg button{color:#ee9187}
 .own{display:flex;align-items:flex-end;gap:8px;margin:18px 0 16px;flex-wrap:wrap}.own label.f{margin:0;flex:1 1 260px;max-width:420px}.own .in{font:600 20px var(--text);padding:6px 10px}
 .egs{margin:0 0 6px;font:19px/1.45 var(--text)}.egs span{display:inline-block;width:90px;font:16px ASans;color:var(--mute)}.look-b .egs{font-size:17px}
+
+body:not(._) .li.msub{padding-left:26px;position:relative}body:not(._) .li.ms2{padding-left:44px}body:not(._) .li.ms3{padding-left:62px}body:not(._) .li.ms4{padding-left:78px}.li.msub b{font-size:17px}.li.msub::before{content:'';position:absolute;width:9px;height:14px;margin:0 0 0 -16px;border:solid var(--mute);border-width:0 0 1.5px 1.5px}
+.crumb{margin:0 0 2px;color:var(--mute)}.crumb .link{padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-weight:700}.dark:not(.look-b) .crumb .link{color:#ee9187}
+.msubs{margin:0 0 14px;border-top:1px solid var(--rule)}.msr{display:flex;align-items:center;border-bottom:1px solid var(--rule)}.msr small{display:block}.bko small.mu{color:var(--ink)}.above{border-left:0;margin:0 0 14px}.above ul{margin:0;padding-left:20px}

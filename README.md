@@ -10,12 +10,15 @@ A Windows desktop app for planning and writing a fantasy novel, with a mode for 
 - **Outline and Write:** acts, chapters and scenes, with a Word file of the written chapters kept up to date automatically
 - **Writing goal:** daily target, streaks and badges
 - **Characters:** motivations, arcs and relationships, plus a view of who is in which chapter
+- **Interactions:** a color-coded tree for each character that shows who they like, hate, are indifferent to or have not met, with feelings and colors of your own
 - **Family tree** that draws itself
 - **Map:** draw your world and place characters on it, chapter by chapter. Or upload a picture of your own map and draw on it, paint things out, or trace over it
 - **Timeline:** a storyboard split by act
-- **Magic:** soft to hard systems, with your own sections and rules
+- **Hero's journey:** twelve stages to fill in, rename or leave out, for as many heroes as you like
+- **Magic:** big systems with smaller ones inside them, each with its own powers, rules and people who use it
 - **Names:** people, places, magic, spells, and items and actions
 - **Check for slips:** points out likely slips, such as eye color or ages that change
+- **Quick search** in every long list and menu
 - **D&D mode:** a switch in Settings turns the app into a Dungeon Master's planner, with sessions, quests, party, encounters with difficulty, a fight tracker, dice, and a library of monsters, spells, magic items and conditions. Campaigns are kept apart from books
 - **Several books:** start, switch, rename or delete them. Deleting a book keeps its Word file
 - **Looks:** illuminated manuscript, star atlas, storybook woodcut, and classic light or dark
@@ -25,14 +28,23 @@ A Windows desktop app for planning and writing a fantasy novel, with a mode for 
 **Home:** your latest chapter, the contents page and good next steps
 ![Home page](docs/home.png)
 
-**Magic:** set how soft or hard it is, then build the rules, costs and secrets
-![Magic system with its rules](docs/magic.png)
+**Magic:** a big system, and the smaller ones inside it
+![A magic system with three smaller systems](docs/magic.png)
+
+Each smaller system has its own powers, rules and people
+![A smaller magic system with its powers and rules](docs/magic-smaller-system.png)
 
 **Write:** with the chapter's plan beside you
 ![Writing a chapter](docs/write.png)
 
 **Timeline:** a storyboard, act by act
 ![Storyboard timeline](docs/timeline.png)
+
+**Hero's journey:** the stages around a wheel, filled in as you go
+![Hero's journey](docs/heros-journey.png)
+
+**Interactions:** how one character feels about everyone else
+![Interactions tree](docs/interactions.png)
 
 **Characters:** where they start, where they are now and where they end up
 ![A character's arc](docs/character.png)
