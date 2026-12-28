@@ -2,7 +2,7 @@
 /* quick search for anything that can grow long: side lists, menus, dropdowns, kept names, and the wide pages */
 const findQ={},LONG=6;
 const fits=(t,q)=>{t=t.toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>t.includes(w));};
-const FINDS={characters:'Find a character',interactions:'Find a character',party:'Find a player character',npcs:'Find a character',world:'Find a place or entry',magic:'Find magic',notes:'Find a note',write:'Find a chapter',names:'Find a culture',sessions:'Find a session',quests:'Find a quest',encounters:'Find an encounter'};
+const FINDS={characters:'Find a character',interactions:'Find a character',party:'Find a player character',npcs:'Find a character',world:'Find a place or entry',magic:'Find magic',religion:'Find a religion',notes:'Find a note',write:'Find a chapter',names:'Find a culture',sessions:'Find a session',quests:'Find a quest',encounters:'Find an encounter'};
 function findInput(label,o){return h('input.in.fnd',{type:'search',placeholder:label,'aria-label':label,...o});}
 /* a search box above a side list; Enter opens the first match, the arrows walk through them */
 function listFind(list){
@@ -44,5 +44,5 @@ function pageFind(m){const bar=m.querySelector('.bar');if(!bar)return;let label,
   else if(view==='family'){label='Find someone';const T=by(B.trees,sel.tree);items=T?T.people.map(k=>[kinName(k),()=>{sel.kin=k.id;main();showIt(`.kin[data-kin="${k.id}"]`);}]):[];}
   else if(view==='map'){label='Find place';const M=by(B.maps,sel.map);items=M?M.objs.filter(o=>o.name||(o.t==='label'&&o.text)).map(o=>[o.name||o.text,()=>{const s=document.querySelector('.stage'),z=Math.max(1.3,(views[M.id]||{}).z||1),x=o.x??o.p[0][0],y=o.y??o.p[0][1];views[M.id]={z,x:s.clientWidth/2-x*z,y:s.clientHeight/2-y*z};main();}]):[];}
   if(items.length<LONG)return;items.sort((a,b)=>view==='outline'||view==='timeline'?0:a[0].localeCompare(b[0]));
-  const b=h('button.btn',{'aria-haspopup':'true',onclick:()=>pop(b,items.map(([t,f])=>h('button',{onclick:f},t)))},label),go1=bar.querySelector('.btn.go');const at=[...bar.children].find(e=>e.matches('select,.btn'));at?at.before(b):bar.append(b);}
+  const b=h('button.btn',{'aria-haspopup':'true',onclick:()=>pop(b,items.map(([t,f])=>h('button',{onclick:f},t)))},label),go1=bar.querySelector('.btn.go');if(view==='map'){m.querySelector('.zoom').prepend(b);return;}const at=[...bar.children].find(e=>e.matches('select,.btn'));at?at.before(b):bar.append(b);}
 const main1=main;main=function(){main1();if(query.trim()||view==='home')return;const m=$('#main');m.querySelectorAll('.list').forEach(listFind);pageFind(m);};

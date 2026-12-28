@@ -7,7 +7,7 @@ const initials=n=>(n||'?').trim().split(/\s+/).map(w=>[...w][0]).slice(0,2).join
 function gapsOf(p,cs,min){const seen=cs.map((c,i)=>why(p,c)?i:-1).filter(i=>i>=0),out=[];seen.forEach((s,i)=>{const n=i+1<seen.length?seen[i+1]:cs.length;if(n-s-1>=min)out.push({from:s+1,to:n-1,end:i+1===seen.length});});return {seen,out};}
 function everyone(m){
   const cs=chapters(),min=S.gap||3,gp=h('select.in',{style:'width:auto','aria-label':'Point out absences',onchange:e=>{S.gap=+e.target.value;touch();main();}},[2,3,5,8,12].map(n=>h('option',{value:n},`Point out ${n} or more chapters away`)));gp.value=min;
-  m.append(h('div.bar',null,h('h1',null,'Where is everyone'),gp,h('button.btn',{onclick:()=>{whoOn=true;go('map');}},'See them on the map')));
+  m.append(h('div.bar',null,h('h1',null,'Where is everyone'),gp,h('button.btn',{onclick:()=>{whoOn=true;faithOn=false;go('map');}},'See them on the map')));
   if(!B.characters.length||!cs.length){m.append(h('p.empty',{style:'padding-left:24px'},!B.characters.length?'Add some characters first. Then this shows which chapters each one is in, and who drops out of the story for too long.':'Add some chapters to your outline first. Then this shows which ones each character is in.'),h('div',{style:'padding-left:28px'},h('button.btn',{onclick:()=>go(B.characters.length?'outline':'characters')},B.characters.length?'Go to the outline':'Go to characters')));return;}
   const rows=B.characters.map(p=>({p,...gapsOf(p,cs,min)}));const rg=g=>g.from===g.to?`chapter ${g.from+1}`:`chapters ${g.from+1} to ${g.to+1}`;
   const notes=rows.flatMap(r=>!r.seen.length?[[r.p,'is not in any chapter yet']]:r.out.map(g=>[r.p,g.end?`is not seen after chapter ${g.from}`:`is missing from ${rg(g)}`]));
@@ -19,7 +19,7 @@ function everyone(m){
     if(seen.length>1)at(h('div.el',{style:'--a:'+col}),seen[0],row,seen[seen.length-1]-seen[0]+1);
     cs.forEach((c,i)=>{const w=why(p,c);at(h('button.ex',{class:w,style:'--a:'+col,'aria-pressed':String(!!w),'aria-label':`${nm(p,'Unnamed')}, ${chName(c)}`,title:`${chName(c)}${w==='tells'?' (tells this chapter)':w==='event'?' (in a timeline event)':w==='map'?' (placed on the map)':''}`,
       onclick:()=>{if(w==='tells')return toast(`${nm(p,'This character')} tells this chapter, so they are always in it.`,'Open chapter',()=>go('outline','ch',c.id));if(w==='event')return toast('They are in a timeline event in this chapter.','Open event',()=>{const e=B.events.find(e=>e.ch===c.id&&(e.charIds||[]).includes(p.id));go('timeline','ev',e.id);});
-        if(w==='map')return toast('They are placed on the map in this chapter.','Open map',()=>{whoOn=true;whoCh=c.id;sel.map=B.maps.find(m=>(m.who||[]).some(w=>w.char===p.id&&w.ch===c.id)).id;go('map');});
+        if(w==='map')return toast('They are placed on the map in this chapter.','Open map',()=>{whoOn=true;faithOn=false;whoCh=c.id;sel.map=B.maps.find(m=>(m.who||[]).some(w=>w.char===p.id&&w.ch===c.id)).id;go('map');});
         c.charIds=w?c.charIds.filter(x=>x!==p.id):[...(c.charIds||[]),p.id];touch();main();}},h('i')),i,row);});
     out.forEach(q=>{const n=q.to-q.from+1;at(h('div.gap',{class:q.end?'end':''},n<3?String(n):q.end?'not seen again':n+' away'),q.from,row,n);});});
   m.append(h('div.tl',null,notes.length?h('div.enote',null,notes.slice(0,5).map(([p,t])=>h('p',null,h('b',null,nm(p,'Unnamed')),' '+t+'.')),notes.length>5&&h('p.hint',null,`And ${notes.length-5} more, marked below.`)):h('p.hint',{style:'margin:0 0 14px'},'Nobody drops out of the story for long.'),g,

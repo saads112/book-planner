@@ -13,6 +13,8 @@ A Windows desktop app for planning and writing a fantasy novel, with a mode for 
 - **Interactions:** a color-coded tree for each character that shows who they like, hate, are indifferent to or have not met, with feelings and colors of your own
 - **Family tree** that draws itself
 - **Map:** draw your world and place characters on it, chapter by chapter. Or upload a picture of your own map and draw on it, paint things out, or trace over it
+- **Map icons** in a hand-inked, medieval style: mountains, forests, castles and ruins, plus temples, standing stones, battlefields, ships, sea serpents and dragons, at any size
+- **Religion:** beliefs, gods, rules and followers for each faith. Click a landmass on the map to show who believes what there
 - **Timeline:** a storyboard split by act
 - **Hero's journey:** twelve stages to fill in, rename or leave out, for as many heroes as you like
 - **Magic:** big systems with smaller ones inside them, each with its own powers, rules and people who use it
@@ -54,6 +56,12 @@ Each smaller system has its own powers, rules and people
 
 **Map:** draw your world and see where everyone is in each chapter
 ![Map with characters on it](docs/map.png)
+
+**Religion:** click a landmass to give it a faith. Stripes show where two overlap
+![Religions laid over the map](docs/religion-map.png)
+
+Each religion has its own page
+![A religion's page](docs/religion.png)
 
 **Your own map:** upload a picture and draw on top of it
 ![An uploaded map being edited](docs/own-map.png)
