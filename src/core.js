@@ -8,6 +8,7 @@ function h(tag,props,...kids){
   el.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return el;
 }
 const $=s=>document.querySelector(s);
+const POP=new URLSearchParams(location.search).get('pop'); // set in a window that shows one popped-out tab
 let S,B,ready=false,view='outline',sel={},dirty=false,timer,seq=0;
 const newBook=title=>({id:uid(),title,acts:['Act one','Act two','Act three'].map(t=>({id:uid(),title:t})),chapters:[],characters:[],
   maps:[{id:uid(),name:'Main map',objs:[]}],lanes:['Main story','Side story','Backstory'].map(t=>({id:uid(),title:t})),events:[],world:[],cultures:[],trees:[],magic:[],journeys:[],feelCols:{},faiths:[],okay:[],coin:{},coined:[],notes:[]});
@@ -15,7 +16,7 @@ function status(t,bad){const e=$('#save');if(e){e.textContent=t;e.className=bad?
 function touch(){if(!ready)return;dirty=true;seq++;status('Saving…');clearTimeout(timer);timer=setTimeout(save,500);wordSoon();}
 async function save(){clearTimeout(timer);const n=seq;const r=await disk.save(JSON.stringify(S));
   if(r.ok){if(n===seq){dirty=false;status('Saved');}}else{status('Not saved: '+r.error,true);timer=setTimeout(save,4000);}}
-window.addEventListener('beforeunload',e=>{if(dirty&&ready){const r=disk.saveSync(JSON.stringify(S));if(r.ok)dirty=false;}});
+window.addEventListener('beforeunload',e=>{if(POP){push();return;}if(dirty&&ready){const r=disk.saveSync(JSON.stringify(S));if(r.ok)dirty=false;}});
 let tt;function toast(msg,label,fn){const t=$('#toast');t.replaceChildren(h('span',null,msg));
   if(fn)t.append(h('button',{onclick:()=>{t.className='';fn();}},label));t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',fn?9000:4500);}
 // deleting never asks first, it offers undo instead
@@ -58,5 +59,5 @@ async function backupList(){const l=await disk.backups();const when=t=>new Date(
     ...l.map(b=>h('div.bk',{style:'align-items:center'},h('div',{style:'flex:1'},h('b',null,when(b.at)),h('div.hint',null,`${b.why}, ${b.chapters} chapter${b.chapters===1?'':'s'}`)),h('button.btn',{onclick:async()=>{close();
       if(dirty)await save();if(dirty){toast('Your current work could not be saved, so nothing was restored.');return;}
       ready=false;clearTimeout(timer);const r=await disk.restore(b.f);ready=true;if(r.error){toast('Could not restore: '+r.error);return;}
-      const o=S;S=r.data;S.days={...S.days,...o.days};S.goal=o.goal;S.rest=o.rest;S.look=o.look;S.dark=o.dark;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;sel={};undoClear();render();wordNow();toast('Restored the backup from '+when(b.at)+'.');}},'Restore'))),
+      const o=S;S=r.data;S.days={...S.days,...o.days};S.goal=o.goal;S.rest=o.rest;S.look=o.look;S.dark=o.dark;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;sel={};undoClear();touch();render();wordNow();toast('Restored the backup from '+when(b.at)+'.');}},'Restore'))),
     h('div.acts',null,h('button.btn',{onclick:close},'Close'))]);}

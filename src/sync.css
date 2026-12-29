@@ -1,0 +1,10 @@
+.popped #side{display:none}
+.popb{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:36px;height:36px;padding:0 8px;border:1px solid var(--rule);border-radius:3px;background:none;color:inherit;font:600 15px/1 ASans,"Segoe UI",sans-serif;cursor:pointer}
+.popb:hover,.popb:focus-visible{border-color:currentColor;color:var(--acc)}
+.popb.on{color:var(--acc);border-color:var(--acc)}
+.popb .ic{display:grid;width:18px;height:18px}
+.popb span{white-space:nowrap}
+@media(max-width:1560px){.bar .popb span{display:none}}
+#main{position:relative}
+.popb.lone{position:absolute;top:34px;right:44px;z-index:2;background:var(--card)}
+.popb.lone span{display:none}

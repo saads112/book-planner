@@ -115,7 +115,7 @@ async function pdf(){const e=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;',
   Object.entries(COIN).forEach(([k,d])=>{const l=B.coined.filter(x=>x.tab===k);if(l.length)t+=`<h3>${e(d.label)}</h3>`+l.map(x=>P(e(x.name),[typeName(k,x.type),x.mean].filter(Boolean).join('. '))).join('');});
   if(B.notes.length){H('Notes');B.notes.forEach(n=>t+=`<h3>${e(n.title||'Untitled note')}</h3><p>${e(n.text).replace(/\n/g,'<br>')}</p>`);}
   const r=await disk.pdf(B.title+' - plan',t);if(r.path)toast('Plan saved as a PDF.');else if(r.error)toast('Could not save the PDF: '+r.error);}
-(async()=>{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));disk.onFlush(async()=>{if(!ready)return {ok:true};const r=disk.saveSync(JSON.stringify(S));if(r.ok){dirty=false;await wordNow();}return r;});appV=await disk.version();const r=await disk.load();if(r.error){$('#main').append(h('p.empty',{style:'padding:40px'},r.error));return;}
+(async()=>{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));if(POP){view=POP;disk.toMain({t:'join'});return;}disk.onFlush(async()=>{if(!ready)return {ok:true};const r=disk.saveSync(JSON.stringify(S));if(r.ok){dirty=false;await wordNow();}return r;});appV=await disk.version();const r=await disk.load();if(r.error){$('#main').append(h('p.empty',{style:'padding:40px'},r.error));return;}
   const fresh=!r.data||!r.data.books.length;S=fresh?{version:1,books:[newBook('My fantasy book')]}:r.data;S.app=appV;S.books.forEach(upgrade);B=by(S.books,S.current)||S.books[0];S.current=B.id;applyLook();ready=true;render();
   wordNow();
   if(r.updated)touch();
